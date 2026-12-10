@@ -45,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const tags = await getTags();
     categoryRoutes = tags.map((tag) => ({
-      url: `${baseUrl}/category/${tag.name.toLowerCase().replace(/[_\s]+/g, "-")}`,
+      url: `${baseUrl}${tag.href}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.7,
