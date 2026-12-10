@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import type { BlogResponse } from "@/app/services/blogService";
+import { getTagHref } from "@/app/services/tagService";
 
 interface BlogItemProps {
   blog: BlogResponse;
@@ -46,8 +48,9 @@ export default function BlogItem({ blog }: BlogItemProps) {
         {blog.tags && blog.tags.length > 0 && (
           <div className="mb-6 flex flex-wrap gap-2">
             {blog.tags.map((tag) => (
-              <span
+              <Link
                 key={tag}
+                href={getTagHref(tag)}
                 className="rounded-full px-3 py-1 text-sm font-medium"
                 style={{
                   backgroundColor: "var(--color-bg-secondary)",
@@ -55,7 +58,7 @@ export default function BlogItem({ blog }: BlogItemProps) {
                 }}
               >
                 {tag}
-              </span>
+              </Link>
             ))}
           </div>
         )}
