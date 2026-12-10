@@ -1,6 +1,6 @@
 
 import { notFound } from "next/navigation";
-import { getBlogsByTag } from "@/app/services/tagService";
+import { getBlogsByTag, getTags } from "@/app/services/tagService";
 import BlogCard from "@/app/components/BlogComponent/BlogCard";
 
 interface CategoryPageProps {
@@ -16,11 +16,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         notFound();
     }
 
-    let showCategoryName = categoryName.replace(/-/g, " ");
-    let cleanedCategoryTag = categoryName.replace(/-/g, "_").toLowerCase();
-
-
-    const blogs = await getBlogsByTag(cleanedCategoryTag);
+    const showCategoryName = categoryName.replace(/-/g, " ");
+    const tags = await getTags();
+    const tag = tags.find(({ href }) => href === `/category/${categoryName}`);
+    const tagName = tag?.apiName ?? categoryName.replace(/-/g, "_").toLowerCase();
+    const blogs = await getBlogsByTag(tagName);
 
     return (
         <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">
