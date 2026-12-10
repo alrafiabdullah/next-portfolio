@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { HomeBlogResponse } from "@/app/services/blogService";
+import { getTagHref } from "@/app/services/tagService";
 
 interface BlogCardProps {
   blog: HomeBlogResponse;
@@ -17,16 +18,13 @@ export default function BlogCard({ blog }: BlogCardProps) {
   });
 
   return (
-    <Link
-      href={`/blog/${blog.slug}-${blog.id}`}
-      className="card group block no-underline transition-[transform,shadow,ring-color] duration-500 ease-in-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl hover:ring-1"
+    <article
+      className="card group relative isolate block ring-[var(--color-accent-primary)] transition-[transform,shadow,ring-color] duration-500 ease-in-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl hover:ring-1"
       style={{
         flex: "1 1 calc(33.333% - 1rem)",
         minWidth: "240px",
         maxWidth: "360px",
         borderColor: "var(--color-border-muted)",
-        ["--tw-ring-color" as any]: "var(--color-accent-primary)", // Use accent color for ring
-        textDecoration: "none",
       }}
     >
       {blog.cover_image_url && (
@@ -73,7 +71,13 @@ export default function BlogCard({ blog }: BlogCardProps) {
         className="mb-2 text-lg font-bold leading-snug transition-colors duration-300 ease-in-out group-hover:text-[var(--color-accent-primary)]"
         style={{ fontFamily: "var(--font-sans)", color: "var(--color-text-primary)" }}
       >
-        {blog.title}
+        <Link
+          href={`/blog/${blog.slug}-${blog.id}`}
+          className="after:absolute after:inset-0 after:z-10"
+          style={{ color: "inherit", textDecoration: "none" }}
+        >
+          {blog.title}
+        </Link>
       </h3>
       <p
         className="text-sm leading-relaxed"
@@ -84,9 +88,10 @@ export default function BlogCard({ blog }: BlogCardProps) {
       {blog.tags && blog.tags.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
           {blog.tags.map((tag) => (
-            <span
+            <Link
               key={tag}
-              className="rounded-full px-2 py-0.5 text-xs font-medium"
+              href={getTagHref(tag)}
+              className="relative z-20 rounded-full px-2 py-0.5 text-xs font-medium"
               style={{
                 backgroundColor: "var(--color-bg-main)",
                 color: "var(--color-text-secondary)",
@@ -94,10 +99,10 @@ export default function BlogCard({ blog }: BlogCardProps) {
               }}
             >
               {tag}
-            </span>
+            </Link>
           ))}
         </div>
       )}
-    </Link>
+    </article>
   );
 }

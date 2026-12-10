@@ -19,11 +19,15 @@ const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 let cachedTags: Tag[] | null = null;
 let cacheTimestamp = 0;
 
+export function getTagHref(tagName: string): string {
+  const slug = tagName.toLowerCase().replace(/[_\s]+/g, "-");
+  return `/category/${encodeURIComponent(slug)}`;
+}
+
 function modifyTagName(tagData: TagData): Tag {
   const tagName = tagData.name;
-  const hrefVal = `/category/${tagName.toLowerCase().replace(/[_\s]+/g, "-")}`;
   const displayName = tagName.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  return { id: tagData.id, name: displayName, apiName: tagName, href: hrefVal };
+  return { id: tagData.id, name: displayName, apiName: tagName, href: getTagHref(tagName) };
 }
 
 export async function getTags(tagCount: number = -1): Promise<Tag[]> {
