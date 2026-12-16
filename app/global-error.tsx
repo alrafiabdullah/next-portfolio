@@ -1,29 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    const theme = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    setIsDark(theme === "dark" || (!theme && prefersDark));
-  }, []);
-
-  const bg = isDark ? "#1a1a2e" : "#f9f8f6";
-  const textPrimary = isDark ? "#e4e4e7" : "#2e2e2e";
-  const textSecondary = isDark ? "#a1a1aa" : "#555555";
-  const accent = isDark ? "#60a5fa" : "#2f5d8a";
-
+export default function GlobalError({ reset }: { reset: () => void }) {
+  const bg = "light-dark(#f6f5e9, #091f1e)";
+  const textPrimary = "light-dark(#102e2a, #f5f5e8)";
+  const textSecondary = "light-dark(#51645f, #adc8c1)";
+  const accent = "light-dark(#006558, #65e7bd)";
   return (
-    <html lang="en" data-theme={isDark ? "dark" : "light"}>
+    <html lang="en" style={{ colorScheme: "light dark" }}>
       <body
         style={{
           backgroundColor: bg,
@@ -86,7 +69,7 @@ export default function GlobalError({
               padding: "0.5rem 1rem",
               fontWeight: 500,
               backgroundColor: accent,
-              color: "#ffffff",
+              color: bg,
               border: "none",
               cursor: "pointer",
               fontSize: "1rem",
