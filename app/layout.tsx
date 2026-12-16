@@ -9,6 +9,9 @@ import Footer from "./components/Home/Footer";
 import { Navbar } from "./components/Home/Navbar";
 import ThemeProvider from "./components/Theme/ThemeProvider";
 
+import { origin, topics, portfolio } from "./lib/journal";
+import { listPosts } from "./lib/publicPosts";
+
 export const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
@@ -20,35 +23,19 @@ export const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "Blogs | Abdullah Al Rafi",
-  description:
-    "A collection of blogs and articles written by Abdullah Al Rafi, covering various topics in technology, programming, and software development.",
-  openGraph: {
-    title: "Blogs | Abdullah Al Rafi",
-    description:
-      "A collection of blogs and articles written by Abdullah Al Rafi, covering various topics in technology, programming, and software development.",
-    url: "https://abdullahalrafi.com",
-    siteName: "Abdullah Al Rafi's Blog",
-  },
-  keywords: [
-    "blog",
-    "technology",
-    "programming",
-    "software development",
-    "articles",
-    "Abdullah Al Rafi",
-  ],
-  authors: [{ name: "Abdullah Al Rafi", url: "https://abdullahalrafi.com" }],
-  icons: {
-    icon: "/icon-light.svg",
-  },
+  robots: process.env.VERCEL_ENV === "preview" ? { index: false } : undefined,
+  metadataBase: new URL(origin),
+  title: { default: "Abdullah’s Blog", template: "%s | Abdullah Al Rafi" },
+  authors: [{ name: "Abdullah Al Rafi", url: portfolio }],
+  icons: { icon: "/icon-light.svg" },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const tags = topics(await listPosts().catch(() => []));
   return (
     <html
       lang="en"
@@ -61,7 +48,7 @@ export default function RootLayout({
             __html: `
             (function() {
               try {
-                var theme = localStorage.getItem('theme') || 'light';
+                var theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
                 document.documentElement.setAttribute('data-theme', theme);
                 } catch(e) {}
                 })();
@@ -85,7 +72,7 @@ export default function RootLayout({
               },
             }}
           />
-          <Navbar />
+          <Navbar tags={tags} />
           {children}
           <SpeedInsights />
           <Footer />

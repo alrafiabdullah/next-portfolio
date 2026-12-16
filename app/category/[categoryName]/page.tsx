@@ -1,48 +1,44 @@
-
+import TopicTitle from "../../components/Home/TopicTitle";
 import { notFound } from "next/navigation";
-import { getBlogsByTag, getTagHref, getTags } from "@/app/services/tagService";
-import BlogCard from "@/app/components/BlogComponent/BlogCard";
-
-interface CategoryPageProps {
-    params: Promise<{
-        categoryName: string;
-    }>;
+import {
+  topics,
+  tagPath,
+  tagLabel,
+  introduction,
+  metadataFor,
+  schema,
+  breadcrumb,
+} from "../../lib/journal";
+import { listPosts } from "../../lib/publicPosts";
+import { PostList } from "../../components/Home/Home";
+type Props = { params: Promise<{ categoryName: string }> };
+async function category({ params }: Props) {
+  const path = "/category/" + encodeURIComponent((await params).categoryName);
+  const all = await listPosts();
+  const tag = topics(all).find((t) => tagPath(t) === path);
+  if (!tag) notFound();
+  return {
+    path,
+    title: tagLabel(tag),
+    description: introduction(tag),
+    posts: all.filter((p) => p.tags.some((t) => tagPath(t) === path)),
+  };
 }
-
-export default async function CategoryPage({ params }: CategoryPageProps) {
-    const { categoryName } = await params;
-
-    if (!categoryName) {
-        notFound();
-    }
-
-    const showCategoryName = categoryName.replace(/-/g, " ");
-    const tags = await getTags();
-    const categoryHref = getTagHref(categoryName);
-    const tag = tags.find(({ href }) => href === categoryHref);
-    const tagName = tag?.apiName ?? categoryName.replace(/-/g, "_").toLowerCase();
-    const blogs = await getBlogsByTag(tagName);
-
-    return (
-        <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">
-            <h1
-                className="mb-6 text-3xl font-bold capitalize"
-                style={{ fontFamily: "var(--font-sans)", color: "var(--color-text-primary)" }}
-            >
-                {showCategoryName} Posts
-            </h1>
-
-            {blogs.length === 0 ? (
-                <p style={{ color: "var(--color-text-secondary)" }}>
-                    No blog posts found for {showCategoryName}.
-                </p>
-            ) : (
-                <div className="flex flex-wrap justify-center gap-4 sm:justify-start">
-                    {blogs.map((blog) => (
-                        <BlogCard key={blog.id} blog={blog} />
-                    ))}
-                </div>
-            )}
-        </main>
-    );
+export async function generateMetadata(props: Props) {
+  const { path, title, description } = await category(props);
+  return metadataFor(path, title + " articles", description);
+}
+export default async function Category(props: Props) {
+  const { path, title, description, posts } = await category(props);
+  return (
+    <main className="journal">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: schema(breadcrumb(title, path)) }}
+      />
+      <TopicTitle title={title} />
+      <p className="deck">{description}</p>
+      <PostList posts={posts} />
+    </main>
+  );
 }

@@ -1,33 +1,32 @@
-"use client";
-
-import { type HomeBlogResponse } from "@/app/services/blogService";
+import type { HomeBlogResponse } from "../../services/blogService";
 import BlogCard from "../BlogComponent/BlogCard";
-
-interface HomeProps {
-  initialBlogs: HomeBlogResponse[];
-}
-
-export const Home = ({ initialBlogs }: HomeProps) => {
-  const blogs = initialBlogs;
-
+export function PostList({ posts }: { posts: HomeBlogResponse[] }) {
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">
-      <h1
-        className="mb-6 text-3xl font-bold"
-        style={{ fontFamily: "var(--font-sans)", color: "var(--color-text-primary)" }}
-      >
-        Latest Posts
-      </h1>
-
-      {blogs.length === 0 ? (
-        <p style={{ color: "var(--color-text-secondary)" }}>No blog posts yet. Check back soon!</p>
+    <div className="posts">
+      {posts.map((blog) => (
+        <BlogCard key={blog.id} blog={blog} />
+      ))}
+    </div>
+  );
+}
+export function Home({ initialBlogs: [first, ...rest] }: { initialBlogs: HomeBlogResponse[] }) {
+  return (
+    <main className="journal">
+      <h1>Engineering notes</h1>
+      <p className="deck">By Abdullah Al Rafi · NLP, machine learning and software in practice</p>
+      {first ? (
+        <BlogCard blog={first} featured />
       ) : (
-        <div className="flex flex-wrap justify-center gap-4 sm:justify-start">
-          {blogs.map((blog) => (
-            <BlogCard key={blog.id} blog={blog} />
-          ))}
-        </div>
+        <p>
+          No posts yet. <a href="/about">Meet the author</a>
+        </p>
+      )}
+      {!!rest.length && (
+        <section aria-label="More notes">
+          <p className="label">More notes</p>
+          <PostList posts={rest} />
+        </section>
       )}
     </main>
   );
-};
+}

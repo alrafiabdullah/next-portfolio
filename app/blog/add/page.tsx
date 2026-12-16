@@ -1,5 +1,6 @@
 "use client";
 
+import { isAxiosError } from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import BlogEditor from "@/app/components/Editor/BlogEditor";
@@ -10,6 +11,7 @@ import { getBlogToken, showTokenErrToastMessage } from "@/app/constants";
 
 export default function AddBlog() {
   const [title, setTitle] = useState("");
+  const [coverAlt, setCoverAlt] = useState("");
   const [coverImage, setCoverImage] = useState<string>("");
   const [htmlContent, setHtmlContent] = useState("");
   const [jsonContent, setJsonContent] = useState<object>({});
@@ -43,14 +45,15 @@ export default function AddBlog() {
       await createBlog({
         title,
         cover_image: coverImage,
+        cover_alt: coverAlt,
         content_html: htmlContent,
         content_json: jsonContent,
         is_draft: isDraft,
         tags: selectedTags,
       });
       toast.success(isDraft ? "Draft saved!" : "Blog published!");
-    } catch (error: any) {
-      if (error.response?.status !== 401) {
+    } catch (error: unknown) {
+      if (!isAxiosError(error) || error.response?.status !== 401) {
         toast.error(`Failed to ${isDraft ? "save draft" : "publish"}.`);
       }
     } finally {
@@ -68,6 +71,7 @@ export default function AddBlog() {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
+        setCoverAlt("");
         setCoverImage(reader.result as string);
       };
       reader.readAsDataURL(file);
@@ -105,7 +109,10 @@ export default function AddBlog() {
           Cover Image
         </label>
         <div className="flex items-center gap-4">
-          <label className="cursor-pointer rounded-md border border-dashed px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-800" style={{ borderColor: 'var(--color-border-muted)' }}>
+          <label
+            className="cursor-pointer rounded-md border border-dashed px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-800"
+            style={{ borderColor: "var(--color-border-muted)" }}
+          >
             <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
               {coverImage ? "Change Image" : "Upload Image"}
             </span>
@@ -126,9 +133,23 @@ export default function AddBlog() {
           )}
         </div>
         {coverImage && (
-          <div className="mt-4 overflow-hidden rounded-lg border" style={{ borderColor: 'var(--color-border-muted)' }}>
+          <label>
+            Cover description (leave blank for decorative art)
+            <input
+              value={coverAlt}
+              onChange={(event) => setCoverAlt(event.target.value)}
+              maxLength={500}
+              className="block w-full border p-2"
+            />
+          </label>
+        )}
+        {coverImage && (
+          <div
+            className="mt-4 overflow-hidden rounded-lg border"
+            style={{ borderColor: "var(--color-border-muted)" }}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={coverImage} alt="Cover" className="h-48 w-full object-cover" />
+            <img src={coverImage} alt={coverAlt} className="h-48 w-full object-cover" />
           </div>
         )}
       </div>
@@ -193,7 +214,7 @@ export default function AddBlog() {
           type="button"
           onClick={() => handleSave(true)}
           disabled={saving}
-          className="btn-secondary !text-white w-full sm:w-auto"
+          className="btn-secondary w-full sm:w-auto"
           style={{
             opacity: saving ? 0.6 : 1,
             cursor: saving ? "not-allowed" : "pointer",
@@ -205,7 +226,7 @@ export default function AddBlog() {
           type="button"
           onClick={() => handleSave(false)}
           disabled={saving}
-          className="btn-primary !text-white w-full sm:w-auto"
+          className="btn-primary w-full sm:w-auto"
           style={{
             opacity: saving ? 0.6 : 1,
             cursor: saving ? "not-allowed" : "pointer",

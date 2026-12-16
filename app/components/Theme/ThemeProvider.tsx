@@ -35,8 +35,7 @@ function subscribe(listener: () => void) {
 }
 
 function getSnapshot(): Theme {
-  const stored = localStorage.getItem("theme") as Theme | null;
-  return stored ?? "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 function getServerSnapshot(): Theme {
@@ -44,7 +43,11 @@ function getServerSnapshot(): Theme {
 }
 
 function setTheme(next: Theme) {
-  localStorage.setItem("theme", next);
+  try {
+    localStorage.setItem("theme", next);
+  } catch {
+    /* session only */
+  }
   document.documentElement.setAttribute("data-theme", next);
   emitChange();
 }
@@ -56,8 +59,6 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
 
   // Keep data-theme attribute in sync and update favicon
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-
     // Update favicon dynamically
     const favicons = Array.from(document.querySelectorAll('link[rel*="icon"]'));
     const targetHref = theme === "dark" ? "/icon-dark.svg" : "/icon-light.svg";
@@ -85,22 +86,21 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = (e: MediaQueryListEvent) => {
-      if (!localStorage.getItem("theme")) {
-        document.documentElement.setAttribute("data-theme", e.matches ? "dark" : "light");
-        emitChange();
+      try {
+        if (localStorage.getItem("theme")) return;
+      } catch {
+        /* use OS theme */
       }
+      document.documentElement.setAttribute("data-theme", e.matches ? "dark" : "light");
+      emitChange();
     };
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    document.documentElement.classList.add("theme-transition");
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
-    setTimeout(() => {
-      document.documentElement.classList.remove("theme-transition");
-    }, 350);
   }, [theme]);
 
   return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;

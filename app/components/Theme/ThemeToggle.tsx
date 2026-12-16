@@ -15,7 +15,6 @@ export default function ThemeToggle() {
         backgroundColor: "var(--color-bg-secondary)",
         borderColor: "var(--color-border-muted)",
         color: "var(--color-text-primary)",
-        outline: "none",
       }}
     >
       {theme === "light" ? (

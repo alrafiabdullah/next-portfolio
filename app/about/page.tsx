@@ -1,3 +1,9 @@
+import { metadataFor } from "../lib/journal";
+export const metadata = metadataFor(
+  "/about",
+  "About the author",
+  "Meet Abdullah Al Rafi, an ML engineer studying NLP in Trier and writing about production software.",
+);
 export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-12">
@@ -26,7 +32,7 @@ export default function AboutPage() {
         <p style={{ color: "var(--color-text-secondary)" }}>
           This blog is where I write about machine learning, NLP, web development, and the
           occasional life update. For my full portfolio and work history, visit{" "}
-          <a href="https://abdullahalrafi.com" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.abdullahalrafi.com" target="_blank" rel="noopener noreferrer">
             abdullahalrafi.com
           </a>
           .
@@ -38,7 +44,10 @@ export default function AboutPage() {
           Get in Touch
         </h2>
         <p style={{ color: "var(--color-text-secondary)" }}>
-          <a href="https://abdullahalrafi.medium.com" target="_blank" rel="noopener noreferrer">Medium</a> ·{" "}
+          <a href="https://abdullahalrafi.medium.com" target="_blank" rel="noopener noreferrer">
+            Medium
+          </a>{" "}
+          ·{" "}
           <a href="https://github.com/alrafiabdullah" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>{" "}

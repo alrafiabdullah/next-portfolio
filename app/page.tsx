@@ -1,9 +1,28 @@
 import { Home } from "./components/Home/Home";
-import { getBlogs } from "./services/blogService";
-
-export const revalidate = 10;
-
+import { listPosts } from "./lib/publicPosts";
+import { metadataFor, author, origin, schema, blogId } from "./lib/journal";
+export const metadata = metadataFor(
+  "/",
+  "Engineering notes on ML, NLP and software",
+  "Abdullah Al Rafi’s field notes on machine learning, language technology and building software.",
+);
 export default async function MainHome() {
-  const blogs = await getBlogs().catch(() => []);
-  return <Home initialBlogs={blogs} />;
+  const posts = await listPosts();
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: schema({
+            "@type": "Blog",
+            "@id": blogId,
+            url: origin,
+            name: "Abdullah’s Blog",
+            author,
+          }),
+        }}
+      />
+      <Home initialBlogs={posts} />
+    </>
+  );
 }

@@ -54,6 +54,8 @@ export default function ResizableImageView({ node, updateAttributes, selected }:
           tabIndex={0}
         />
 
+        {/* Editor previews use local data URLs before upload. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
           alt={alt || "Abdullah Al Rafi's blog image"}

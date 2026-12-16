@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getTags, type Tag } from "@/app/services/tagService";
+import { getEditorTags, type Tag } from "@/app/services/tagService";
 
 interface TagSelectorProps {
   selected: number[];
@@ -13,7 +13,7 @@ export default function TagSelector({ selected, onChange }: TagSelectorProps) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getTags()
+    getEditorTags()
       .then(setTags)
       .catch(() => setTags([]))
       .finally(() => setLoading(false));
@@ -37,7 +37,8 @@ export default function TagSelector({ selected, onChange }: TagSelectorProps) {
     );
   }
 
-  if (tags.length === 0) return null;
+  if (tags.length === 0)
+    return <p role="status">No topics available. Check your editor access and reload.</p>;
 
   return (
     <div className="mb-4">
@@ -64,7 +65,7 @@ export default function TagSelector({ selected, onChange }: TagSelectorProps) {
                 backgroundColor: isSelected
                   ? "var(--color-accent-primary)"
                   : "var(--color-bg-secondary)",
-                color: isSelected ? "#ffffff" : "var(--color-text-secondary)",
+                color: isSelected ? "var(--color-on-accent)" : "var(--color-text-secondary)",
                 border: `1px solid ${
                   isSelected ? "var(--color-accent-primary)" : "var(--color-border-muted)"
                 }`,

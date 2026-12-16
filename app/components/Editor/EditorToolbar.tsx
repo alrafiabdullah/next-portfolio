@@ -184,7 +184,7 @@ export default function EditorToolbar({ editor, onImageUpload }: ToolbarProps) {
               style={{
                 fontFamily: "var(--font-sans)",
                 backgroundColor: btn.isActive ? "var(--color-accent-primary)" : "transparent",
-                color: btn.isActive ? "#ffffff" : "var(--color-text-secondary)",
+                color: btn.isActive ? "var(--color-on-accent)" : "var(--color-text-secondary)",
                 border: "none",
               }}
               onMouseEnter={(e) => {
@@ -212,10 +212,7 @@ export default function EditorToolbar({ editor, onImageUpload }: ToolbarProps) {
         </div>
       ))}
 
-      <span
-        className="mx-1 h-5 w-px"
-        style={{ backgroundColor: "var(--color-border-muted)" }}
-      />
+      <span className="mx-1 h-5 w-px" style={{ backgroundColor: "var(--color-border-muted)" }} />
 
       <div className="relative">
         <button
@@ -225,8 +222,14 @@ export default function EditorToolbar({ editor, onImageUpload }: ToolbarProps) {
           className="flex h-8 min-w-8 items-center justify-center rounded px-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer"
           style={{
             fontFamily: "var(--font-sans)",
-            backgroundColor: (editor.isActive("link") || showLinkInput) ? "var(--color-accent-primary)" : "transparent",
-            color: (editor.isActive("link") || showLinkInput) ? "#ffffff" : "var(--color-text-secondary)",
+            backgroundColor:
+              editor.isActive("link") || showLinkInput
+                ? "var(--color-accent-primary)"
+                : "transparent",
+            color:
+              editor.isActive("link") || showLinkInput
+                ? "var(--color-on-accent)"
+                : "var(--color-text-secondary)",
             border: "none",
           }}
           onMouseEnter={(e) => {
