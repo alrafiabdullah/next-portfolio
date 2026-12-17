@@ -1,13 +1,12 @@
 "use client";
 
-import { isAxiosError } from "axios";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import toast from "react-hot-toast";
 import BlogEditor from "@/app/components/Editor/BlogEditor";
 import BlogPreview from "@/app/components/Editor/BlogPreview";
 import TagSelector from "@/app/components/Editor/TagSelector";
 import { createBlog, type BlogIsDraft } from "@/app/services/blogService";
-import { getBlogToken, showTokenErrToastMessage } from "@/app/constants";
+import { editorAccessError, getBlogToken, getRandomTokenMessage } from "@/app/constants";
 
 export default function AddBlog() {
   const [title, setTitle] = useState("");
@@ -18,6 +17,17 @@ export default function AddBlog() {
   const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
   const [selectedTags, setSelectedTags] = useState<number[]>([]);
   const [saving, setSaving] = useState<boolean>(false);
+
+  const [accessError, setAccessError] = useState("");
+
+  const reportAccessError = useCallback((message: string) => {
+    setAccessError(message);
+    toast.error(getRandomTokenMessage(), {
+      duration: 5000,
+      position: "top-center",
+      style: { textAlign: "center" },
+    });
+  }, []);
 
   const handleSave = async (isDraft: BlogIsDraft) => {
     if (!title.trim() || !htmlContent.trim()) {
@@ -36,7 +46,7 @@ export default function AddBlog() {
     }
 
     if (!getBlogToken()) {
-      showTokenErrToastMessage();
+      reportAccessError("Enter a blog writer token to save your work.");
       return;
     }
 
@@ -53,7 +63,10 @@ export default function AddBlog() {
       });
       toast.success(isDraft ? "Draft saved!" : "Blog published!");
     } catch (error: unknown) {
-      if (!isAxiosError(error) || error.response?.status !== 401) {
+      const message = editorAccessError(error);
+      if (message) {
+        reportAccessError(message);
+      } else {
         toast.error(`Failed to ${isDraft ? "save draft" : "publish"}.`);
       }
     } finally {
@@ -155,7 +168,13 @@ export default function AddBlog() {
       </div>
 
       {/* Tags */}
-      <TagSelector selected={selectedTags} onChange={setSelectedTags} />
+      <TagSelector
+        selected={selectedTags}
+        onChange={setSelectedTags}
+        accessError={accessError}
+        setAccessError={setAccessError}
+        reportAccessError={reportAccessError}
+      />
 
       {/* Tab switcher */}
       <div

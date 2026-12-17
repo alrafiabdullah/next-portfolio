@@ -1,5 +1,5 @@
 import apiClient from "@/app/lib/apiClient";
-import { getBlogToken } from "../constants";
+import { editorHeaders, getBlogToken } from "../constants";
 
 export type BlogIsDraft = true | false;
 
@@ -42,6 +42,6 @@ export interface BlogResponse extends Omit<HomeBlogResponse, "is_draft"> {
 
 export async function createBlog(payload: BlogPayload) {
   await apiClient.post("/blog/", payload, {
-    headers: { Authorization: `Token ${getBlogToken()}` },
+    headers: editorHeaders(getBlogToken()),
   });
 }
