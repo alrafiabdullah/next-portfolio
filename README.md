@@ -30,7 +30,7 @@ A high-performance, aesthetically pleasing developer portfolio and blog built wi
 
 ### Tools & Deployment
 - **State/Data**: Axios, React Hot Toast
-- **Deployment**: Vercel ready
+- **Deployment**: Cloudflare Workers with static assets
 
 ## 📂 Project Structure
 
@@ -88,3 +88,20 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 ## 📄 License
 
 This project is licensed under the MIT License.
+
+## Cloudflare Workers
+
+Connect this repository to Workers Builds from the repository root. The Worker name in `wrangler.worker.jsonc` is `next-portfolio`. Use the branch containing these changes (currently `dev`).
+
+- Build command `yarn build`
+- Deploy command `npx wrangler deploy --config wrangler.worker.jsonc`
+- Preview command if enabled `npx wrangler versions upload --config wrangler.worker.jsonc`
+- Build variables `YARN_VERSION=1.22.22` and `NODE_VERSION=24`
+
+Run `yarn start` after building to preview the Worker locally. The separate `wrangler.jsonc` and `yarn start:pages` remain available for Pages. Preview hosts under `abdullah34alrafi.workers.dev` send a noindex header.
+
+Set `NEXT_PUBLIC_API_BASE_URL` to the Django API root ending in `/api/v1`. The editor uses it directly. Optionally set `BLOG_API_BASE_URL` for a different build-time API. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` only for manual Web Analytics installation in production. Keep the editor token in the browser.
+
+The build reads one published snapshot, including article HTML. Invalid data, drafts or API failures stop the build. An empty list deliberately removes all public articles. Legacy UUID and slug URLs resolve through a Worker fallback against `/post-paths.json`. In Workers Settings → Builds → Deploy Hooks, create a deploy hook targeting the production branch and store the URL only on Django as `CF_BLOG_DEPLOY_HOOK`. Verify publish and unpublish, RSS, category pages and old redirects on staging.
+
+Run `node scripts/check-worker.mjs http://localhost:8787` with Wrangler running to check direct links and browser navigation. Keep `assets_navigation_has_no_effect` so old article links reach the redirect handler before the static 404.
