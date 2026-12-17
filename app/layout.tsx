@@ -3,7 +3,6 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 import { Inter, Source_Serif_4 } from "next/font/google";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import Footer from "./components/Home/Footer";
 import { Navbar } from "./components/Home/Navbar";
@@ -23,7 +22,6 @@ export const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  robots: process.env.VERCEL_ENV === "preview" ? { index: false } : undefined,
   metadataBase: new URL(origin),
   title: { default: "Abdullah’s Blog", template: "%s | Abdullah Al Rafi" },
   authors: [{ name: "Abdullah Al Rafi", url: portfolio }],
@@ -35,7 +33,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const tags = topics(await listPosts().catch(() => []));
+  const tags = topics(await listPosts());
   return (
     <html
       lang="en"
@@ -74,9 +72,15 @@ export default async function RootLayout({
           />
           <Navbar tags={tags} />
           {children}
-          <SpeedInsights />
           <Footer />
         </ThemeProvider>
+        {process.env.NEXT_PUBLIC_CF_BEACON_TOKEN && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: process.env.NEXT_PUBLIC_CF_BEACON_TOKEN })}
+          />
+        )}
       </body>
     </html>
   );

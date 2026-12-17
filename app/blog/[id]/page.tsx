@@ -13,6 +13,14 @@ import {
 import { plainText } from "../../lib/articleBody";
 import type { BlogResponse } from "../../services/blogService";
 
+export const dynamicParams = false;
+export async function generateStaticParams() {
+  // Static export requires a path even after the last post is unpublished.
+  // The missing entry calls notFound() and is removed by finish-export.mjs.
+  const paths = (await listPosts()).map((post) => ({ id: postPath(post).slice("/blog/".length) }));
+  return paths.length ? paths : [{ id: "__empty__" }];
+}
+
 type Props = { params: Promise<{ id: string }> };
 const description = (post: BlogResponse) =>
   post.excerpt || plainText(post.content_html).slice(0, 165);
@@ -38,7 +46,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function BlogDetailPage({ params }: Props) {
   const post = await article((await params).id);
   const path = postPath(post);
-  const related = (await listPosts().catch(() => []))
+  const related = (await listPosts())
     .filter((p) => p.id !== post.id && p.tags.some((t) => post.tags.includes(t)))
     .slice(0, 2);
   const data = schema(

@@ -11,6 +11,16 @@ import {
 } from "../../lib/journal";
 import { listPosts } from "../../lib/publicPosts";
 import { PostList } from "../../components/Home/Home";
+export const dynamicParams = false;
+export async function generateStaticParams() {
+  // Static export requires a path even after the last post is unpublished.
+  // The missing entry calls notFound() and is removed by finish-export.mjs.
+  const paths = topics(await listPosts()).map((tag) => ({
+    categoryName: decodeURIComponent(tagPath(tag).slice("/category/".length)),
+  }));
+  return paths.length ? paths : [{ categoryName: "__empty__" }];
+}
+
 type Props = { params: Promise<{ categoryName: string }> };
 async function category({ params }: Props) {
   const path = "/category/" + encodeURIComponent((await params).categoryName);

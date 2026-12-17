@@ -1,0 +1,12 @@
+{
+  "name": "next-portfolio",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["assets_navigation_has_no_effect"],
+  "main": "worker.mjs",
+  "assets": {
+    "directory": "./out",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "binding": "ASSETS"
+  }
+}

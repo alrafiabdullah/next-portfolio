@@ -1,41 +1,47 @@
 import "server-only";
+import { readFile } from "node:fs/promises";
 import { cache } from "react";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import type { BlogResponse, HomeBlogResponse } from "../services/blogService";
 import { postPath } from "./journal";
+import { fetchPublished } from "./fetchPublished";
 
-async function read(query: string) {
-  const base = (
-    process.env.BLOG_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    "http://127.0.0.1:8000"
-  ).replace(/\/$/, "");
-  const response = await fetch(`${base}/blog/?${query}`, {
-    headers: { "X-App-Source": "blog" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
-  if (response.status === 404 && query.startsWith("blog_id=")) return null;
-  if (!response.ok) throw new Error(`Journal API returned ${response.status}`);
-  return response.json();
-}
-export const listPosts = cache(async (): Promise<HomeBlogResponse[]> => {
-  const data = await read("less_details=true");
-  if (!Array.isArray(data)) throw new Error("Missing journal list");
-  return data
-    .filter((post) => post.is_draft === false)
-    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
+const snapshot = cache(async (): Promise<BlogResponse[]> => {
+  if (process.env.NODE_ENV === "development") return fetchPublished();
+  return JSON.parse(await readFile(".pages-data/posts.json", "utf8"));
 });
-export const article = cache(async (id: string): Promise<BlogResponse> => {
-  const uuid = id.match(/(?:^|-)([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i)?.[1];
-  if (!uuid) notFound();
-  const post = await read("blog_id=" + uuid);
-  if (!post || post.is_draft) notFound();
-  // Older backends omit draft status from detail responses. Require a public
-  // listing there as well during rollout. The list is shared with navigation.
-  if (post.is_draft === undefined && !(await listPosts()).some((p) => p.id === post.id)) notFound();
-  if (post.id !== uuid.toLowerCase() || typeof post.content_html !== "string")
-    throw new Error("Invalid article response");
-  if (postPath(post) !== "/blog/" + id) permanentRedirect(postPath(post));
+
+// Only summaries may cross the client boundary on the saved page.
+export const listPosts = cache(
+  async (): Promise<HomeBlogResponse[]> =>
+    (await snapshot()).map(
+      ({
+        id,
+        title,
+        slug,
+        cover_image_url,
+        cover_alt,
+        published_at,
+        updated_at,
+        excerpt,
+        tags,
+      }) => ({
+        id,
+        title,
+        slug,
+        cover_image_url,
+        cover_alt,
+        published_at,
+        updated_at,
+        excerpt,
+        tags,
+        is_draft: false,
+      }),
+    ),
+);
+
+export const article = cache(async (id: string) => {
+  const post = (await snapshot()).find((item) => postPath(item) === "/blog/" + id);
+  if (!post) notFound();
   return post;
 });
